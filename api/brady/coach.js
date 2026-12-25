@@ -518,6 +518,8 @@ async function callOpenAICoach({ model, prompt }) {
       ],
       response_format: { type: 'json_object' },
       temperature: 0.2,
+      // Luna accepts temperature only with thinking off.
+      ...(model.startsWith('gpt-6-luna') ? { reasoning_effort: 'none' } : {}),
     }),
   });
 
@@ -793,7 +795,7 @@ async function handler(req, res) {
     let ai = null;
     let openAiErr = null;
     const openaiModel = process.env.OPENAI_MODEL || 'gpt-5.2';
-    const openaiFallbackModel = process.env.OPENAI_FALLBACK_MODEL || process.env.OPENAI_MODEL_FALLBACK || 'gpt-4o-mini';
+    const openaiFallbackModel = process.env.OPENAI_FALLBACK_MODEL || process.env.OPENAI_MODEL_FALLBACK || 'gpt-6-luna';
     const modelCandidates = [];
     if (openaiModel) modelCandidates.push(openaiModel);
     if (openaiFallbackModel && openaiFallbackModel !== openaiModel) modelCandidates.push(openaiFallbackModel);
