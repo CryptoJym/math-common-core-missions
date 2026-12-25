@@ -382,6 +382,8 @@ async function callOpenAIForQuiz({ model, prompt }) {
       ],
       response_format: responseFormat,
       temperature: 0.2,
+      // Luna accepts temperature only with thinking off.
+      ...(model.startsWith('gpt-6-luna') ? { reasoning_effort: 'none' } : {}),
     }),
   });
 
@@ -588,7 +590,7 @@ async function handler(req, res) {
 
     const prompt = buildQuizPrompt({ assignment, passPercent, focusTags, latestScorePercent });
     const primaryModel = process.env.OPENAI_MODEL || 'gpt-5.2';
-    const fallbackModel = process.env.OPENAI_FALLBACK_MODEL || process.env.OPENAI_MODEL_FALLBACK || 'gpt-4o-mini';
+    const fallbackModel = process.env.OPENAI_FALLBACK_MODEL || process.env.OPENAI_MODEL_FALLBACK || 'gpt-6-luna';
     const modelCandidates = [primaryModel];
     if (fallbackModel && fallbackModel !== primaryModel) {
       modelCandidates.push(fallbackModel);
